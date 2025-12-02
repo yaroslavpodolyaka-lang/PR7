@@ -1,0 +1,76 @@
+from pathlib import Path
+
+
+SRC = Path("TF23_1.txt")
+DST = Path("TF23_2.txt")
+
+def create_tf23_1():
+    """а) Створити TF23_1 із символьних рядків різної довжини (ввід користувача)."""
+    print("Вводьте рядки для TF23_1 (порожній рядок — завершити):")
+    try:
+        with SRC.open("w", encoding="utf-8") as f:
+            while True:
+                s = input()
+                if s == "":
+                    break
+                f.write(s + "\n")
+        print(f"Файл {SRC} створено.")
+    except (FileNotFoundError, PermissionError) as e:
+        print(f"Помилка доступу до файлу при створенні {SRC}: {e}")
+    except Exception as e:
+        print(f"Несподівана помилка при створенні {SRC}: {e}")
+
+def transform_to_tf23_2():
+    """
+    б) Прочитати TF23_1, замінити '1'↔'0', записати у TF23_2 по 15 символів у рядок.
+       Останній рядок може бути неповним.
+    """
+    try:
+        with SRC.open("r", encoding="utf-8") as f:
+            content = f.read()
+    except FileNotFoundError:
+        print(f"Помилка: файл {SRC} не знайдено. Спочатку створіть його.")
+        return
+    except (PermissionError) as e:
+        print(f"Помилка доступу до {SRC}: {e}")
+        return
+    except Exception as e:
+        print(f"Несподівана помилка читання {SRC}: {e}")
+        return
+
+    
+    swapped = content.translate(str.maketrans({"1": "0", "0": "1"}))
+
+    
+    try:
+        with DST.open("w", encoding="utf-8") as f:
+            chunk = 15
+            for i in range(0, len(swapped), chunk):
+                f.write(swapped[i:i+chunk] + "\n")
+        print(f"Перетворений вміст записано у {DST}.")
+    except (FileNotFoundError, PermissionError) as e:
+        print(f"Помилка доступу при записі {DST}: {e}")
+    except Exception as e:
+        print(f"Несподівана помилка запису {DST}: {e}")
+
+def print_tf23_2():
+    """в) Прочитати TF23_2 і надрукувати його по рядках."""
+    try:
+        with DST.open("r", encoding="utf-8") as f:
+            print(f"\nВміст {DST}:")
+            for line in f:
+                print(line.rstrip("\n"))
+    except FileNotFoundError:
+        print(f"Помилка: файл {DST} не знайдено. Спочатку виконайте перетворення (крок б).")
+    except (PermissionError) as e:
+        print(f"Помилка доступу до {DST}: {e}")
+    except Exception as e:
+        print(f"Несподівана помилка читання {DST}: {e}")
+
+def main():
+    create_tf23_1()      
+    transform_to_tf23_2()
+    print_tf23_2()       
+
+if __name__ == "__main__":
+    main()
